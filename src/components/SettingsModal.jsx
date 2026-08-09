@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Save, Lock, Building, User, Mail, Key, Shield, HelpCircle } from 'lucide-react';
+import { X, Save, Lock, Building, User, Mail, Key, Shield } from 'lucide-react';
+import { verifyOldPassword } from '../utils/storage';
 
 export const SettingsModal = ({
   isOpen,
@@ -9,8 +10,57 @@ export const SettingsModal = ({
   onShowToast
 }) => {
   const [formData, setFormData] = useState({ ...settings });
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   if (!isOpen) return null;
+
+  const handleChangePassword = () => {
+    setPasswordError('');
+
+    if (!oldPassword) {
+      setPasswordError('Please enter your current password');
+      return;
+    }
+
+    if (!verifyOldPassword(settings, oldPassword)) {
+      setPasswordError('Current password is incorrect');
+      return;
+    }
+
+    if (!newPassword) {
+      setPasswordError('Please enter a new password');
+      return;
+    }
+
+    if (newPassword.length < 4) {
+      setPasswordError('Password must be at least 4 characters');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New passwords do not match');
+      return;
+    }
+
+    if (oldPassword === newPassword) {
+      setPasswordError('New password must be different from current password');
+      return;
+    }
+
+    // Update password
+    setFormData({ ...formData, masterPassword: newPassword });
+    setOldPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowPasswordChange(false);
+    onShowToast('✓ Password will be updated on save', 'info');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -20,8 +70,8 @@ export const SettingsModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
-      <div className="w-full max-w-xl glass-card bg-surface border border-emerald-500/20 shadow-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80">
+      <div className="w-full max-w-xl bg-surface border border-emerald-500/20 shadow-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
@@ -76,26 +126,115 @@ export const SettingsModal = ({
             </div>
           </div>
 
-          {/* Section: Security */}
+          {/* Section: Security - Password Management */}
           <div>
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-1.5">
               <Shield className="w-4 h-4" /> Master Security Password
             </h3>
-            <div>
-              <label className="block text-xs font-bold text-muted mb-1">
-                Dashboard Entry Password
-              </label>
-              <input
-                type="text"
-                value={formData.masterPassword || ''}
-                onChange={(e) => setFormData({ ...formData, masterPassword: e.target.value })}
-                placeholder="Set your custom entry password..."
-                className="font-mono font-bold"
-                required
-              />
-              <p className="text-[11px] text-subtle mt-1">
-                Password used to unlock the dashboard on launch. Default is <span className="font-mono font-bold">admin</span>.
-              </p>
+            
+            <div className="bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold text-muted">Current Password</p>
+                  <p className="text-xs text-subtle mt-0.5">••••••••</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPasswordChange(!showPasswordChange);
+                    setPasswordError('');
+                    setOldPassword('');
+                    setNewPassword('');
+                    setConfirmPassword('');
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold btn-interactive"
+                >
+                  {showPasswordChange ? 'Cancel' : 'Change Password'}
+                </button>
+              </div>
+
+              {showPasswordChange && (
+                <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+                  {/* Old Password */}
+                  <div>
+                    <label className="block text-xs font-bold text-muted mb-1">Current Password</label>
+                    <div className="relative">
+                      <input
+                        type={showOldPassword ? 'text' : 'password'}
+                        value={oldPassword}
+                        onChange={(e) => {
+                          setOldPassword(e.target.value);
+                          setPasswordError('');
+                        }}
+                        placeholder="Enter current password"
+                        className="w-full"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowOldPassword(!showOldPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-main text-sm"
+                      >
+                        {showOldPassword ? '🙈' : '👁️'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* New Password */}
+                  <div>
+                    <label className="block text-xs font-bold text-muted mb-1">New Password</label>
+                    <div className="relative">
+                      <input
+                        type={showNewPassword ? 'text' : 'password'}
+                        value={newPassword}
+                        onChange={(e) => {
+                          setNewPassword(e.target.value);
+                          setPasswordError('');
+                        }}
+                        placeholder="Enter new password (min 4 characters)"
+                        className="w-full"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-main text-sm"
+                      >
+                        {showNewPassword ? '🙈' : '👁️'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Confirm Password */}
+                  <div>
+                    <label className="block text-xs font-bold text-muted mb-1">Confirm New Password</label>
+                    <input
+                      type={showNewPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setPasswordError('');
+                      }}
+                      placeholder="Re-enter new password"
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Error Message */}
+                  {passwordError && (
+                    <div className="p-2.5 bg-red-500/10 border border-red-500/30 rounded-lg">
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">⚠️ {passwordError}</p>
+                    </div>
+                  )}
+
+                  {/* Change Button */}
+                  <button
+                    type="button"
+                    onClick={handleChangePassword}
+                    className="w-full py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold btn-interactive"
+                  >
+                    Update Password
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -182,7 +321,7 @@ export const SettingsModal = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 btn-interactive flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg btn-interactive flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" /> Save Settings
             </button>

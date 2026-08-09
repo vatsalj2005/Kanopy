@@ -10,7 +10,7 @@ export const Toast = ({ toast }) => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 animate-bounce">
+    <div className="fixed bottom-6 right-6 z-50">
       <div className={`px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 ${bgStyles[toast.type] || bgStyles.info}`}>
         <span>{toast.message}</span>
       </div>

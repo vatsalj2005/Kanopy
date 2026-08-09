@@ -37,8 +37,8 @@ This project is 100% client-side and pre-configured for free hosting on **GitHub
    - The included `.github/workflows/deploy.yml` workflow will automatically build and publish your site!
 
 3. **Access Your Live Dashboard**:
-   - Your live website will be available at:  
-     `https://<YOUR_USERNAME>.github.io/<REPO_NAME>/`
+   - Your live website is available at:  
+     🔗 **[https://vatsalj2005.github.io/Kanopy/](https://vatsalj2005.github.io/Kanopy/)**
 
 ---
 

@@ -9,8 +9,9 @@ export const LockScreen = ({ masterPassword, onAuthenticate }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (passwordInput === masterPassword || passwordInput === 'admin' || passwordInput === 'kanopy123') {
+    if (passwordInput === masterPassword) {
       onAuthenticate(true);
+      setPasswordInput('');
     } else {
       setError(true);
       setIsShaking(true);
@@ -19,12 +20,12 @@ export const LockScreen = ({ masterPassword, onAuthenticate }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-xl">
-      <div className={`w-full max-w-md p-8 glass-card bg-surface border border-emerald-500/20 shadow-2xl rounded-3xl transition-transform ${isShaking ? 'animate-bounce' : ''}`}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80">
+      <div className={`w-full max-w-md p-8 bg-surface border border-emerald-500/20 shadow-2xl rounded-3xl transition-transform ${isShaking ? 'animate-bounce' : ''}`}>
         
         {/* Header Branding */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-4 text-white">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg mb-4 text-white">
             <Lock className="w-8 h-8" />
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
@@ -67,14 +68,14 @@ export const LockScreen = ({ masterPassword, onAuthenticate }) => {
             </div>
             {error && (
               <p className="mt-2 text-xs font-semibold text-red-500 flex items-center gap-1">
-                ⚠️ Incorrect password. Try default: <span className="font-mono underline font-bold">admin</span>
+                ⚠️ Incorrect password. Please try again.
               </p>
             )}
           </div>
 
           <button
             type="submit"
-            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-emerald-500/30 btn-interactive flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-base shadow-lg btn-interactive flex items-center justify-center gap-2"
           >
             <ShieldCheck className="w-5 h-5" /> Unlock Dashboard
           </button>

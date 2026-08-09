@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { X, Copy, Mail, Download, Send, Check, Sparkles, ExternalLink } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import emailjs from '@emailjs/browser';
 
 export const EmailPreviewModal = ({
@@ -23,7 +22,6 @@ export const EmailPreviewModal = ({
   const handleCopy = () => {
     navigator.clipboard.writeText(reportText);
     setIsCopied(true);
-    confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 } });
     onShowToast('📋 Report copied to clipboard!', 'success');
     setTimeout(() => setIsCopied(false), 2500);
   };
@@ -61,7 +59,6 @@ export const EmailPreviewModal = ({
         },
         settings.emailJsPublicKey
       );
-      confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
       onShowToast('🚀 Email sent successfully via EmailJS!', 'success');
     } catch (err) {
       console.error('EmailJS error:', err);
@@ -84,7 +81,7 @@ export const EmailPreviewModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80">
       <div className="w-full max-w-3xl glass-card bg-surface border border-emerald-500/20 shadow-2xl rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
         
         {/* Modal Header */}
@@ -152,7 +149,7 @@ export const EmailPreviewModal = ({
 
             <button
               onClick={handleOpenMailto}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/30 btn-interactive flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg btn-interactive flex items-center gap-2"
             >
               <Mail className="w-4.5 h-4.5" /> Send via Mail App <ExternalLink className="w-3.5 h-3.5" />
             </button>

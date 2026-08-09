@@ -68,7 +68,6 @@
 
 body {
   background: var(--bg-gradient);
-  background-attachment: fixed;
   color: var(--text-main);
   min-height: 100vh;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -78,19 +77,16 @@ h1, h2, h3, h4, h5, .font-heading {
   font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 }
 
-/* Glassmorphism utility */
+/* Card styling - no backdrop blur for better performance */
 .glass-card {
-  background: var(--bg-surface-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   box-shadow: var(--shadow-lg);
 }
 
 .glass-pill {
-  background: var(--bg-surface-glass);
-  backdrop-filter: blur(8px);
+  background: var(--bg-surface);
   border: 1px solid var(--border-color);
 }
 
@@ -112,7 +108,7 @@ h1, h2, h3, h4, h5, .font-heading {
 
 /* Button & Form Control Animations */
 .btn-interactive {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
   cursor: pointer;
   user-select: none;
 }

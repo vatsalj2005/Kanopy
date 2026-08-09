@@ -136,12 +136,27 @@ export const loadSettings = () => {
   try {
     const saved = localStorage.getItem(SETTINGS_KEY);
     if (saved) {
-      return { ...defaults, ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+      // Migrate old password format if needed
+      if (!parsed.masterPassword && parsed.password) {
+        parsed.masterPassword = parsed.password;
+      }
+      return { ...defaults, ...parsed };
     }
   } catch (err) {
     console.error('Error loading settings:', err);
   }
   return defaults;
+};
+
+export const verifyOldPassword = (settings, oldPassword) => {
+  return oldPassword === settings.masterPassword;
+};
+
+export const updatePassword = (settings, newPassword) => {
+  const updated = { ...settings, masterPassword: newPassword };
+  saveSettings(updated);
+  return updated;
 };
 
 export const saveSettings = (settings) => {

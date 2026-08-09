@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Calendar,
   Building2,
@@ -11,7 +11,7 @@ import {
   Printer
 } from 'lucide-react';
 
-export const HeaderBanner = ({
+const HeaderBannerComponent = ({
   formData,
   onChange,
   onClearAll,
@@ -20,32 +20,22 @@ export const HeaderBanner = ({
   onFillPresets,
   onPrint
 }) => {
-  // Calculate completion percentage
-  const calculateProgress = () => {
+  // Memoize progress calculation
+  const progress = useMemo(() => {
     let completed = 0;
     const total = 8;
 
-    // 1. SOP Checks
     if (Object.values(formData.sopChecks || {}).some(Boolean)) completed++;
-    // 2. Classroom Observations
     if (formData.classesObserved || formData.strengthsObserved || Object.values(formData.observedAreas || {}).some(Boolean)) completed++;
-    // 3. Child Support
     if (formData.childrenSupportedText || formData.childrenCalledText) completed++;
-    // 4. Teacher Training
     if (formData.teachersMentored || formData.trainingTopics || Object.values(formData.trainingChecks || {}).some(Boolean)) completed++;
-    // 5. Center Operations
     if (formData.operationsWorkCompleted || Object.values(formData.operationsChecks || {}).some(Boolean)) completed++;
-    // 6. Parent Interactions
     if (formData.parentsSpokenCount > 0 || formData.parentInteractionSummary) completed++;
-    // 7. Issues
     if (formData.issuesList?.some(i => i.trim() !== '')) completed++;
-    // 8. Plan tomorrow
     if (formData.tomorrowPlanList?.some(p => p.trim() !== '')) completed++;
 
     return Math.round((completed / total) * 100);
-  };
-
-  const progress = calculateProgress();
+  }, [formData]);
 
   return (
     <div className="w-full glass-card p-6 md:p-8 mb-8 border border-emerald-500/20 shadow-xl rounded-3xl relative overflow-hidden">
@@ -106,7 +96,7 @@ export const HeaderBanner = ({
 
           <button
             onClick={onSubmitEmail}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/30 btn-interactive flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg btn-interactive flex items-center gap-2"
           >
             <Send className="w-4 h-4" /> Submit & Email Report
           </button>
@@ -176,3 +166,5 @@ export const HeaderBanner = ({
     </div>
   );
 };
+
+export const HeaderBanner = React.memo(HeaderBannerComponent);
