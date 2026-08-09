@@ -279,8 +279,8 @@ export default function App() {
       {/* Password Lock Screen Modal - MUST be after main content for proper z-index layering */}
       {!isAuthenticated && (
         <>
-          {/* Full screen blocker - prevents all interaction */}
-          <div className="fixed inset-0 z-40 bg-black/60" />
+          {/* Full screen blocker - prevents all interaction with very dark overlay */}
+          <div className="fixed inset-0 z-40 bg-black/90" style={{ backdropFilter: 'blur(8px)' }} />
           {/* Lock Screen Modal */}
           <LockScreen
             masterPassword={settings.masterPassword}

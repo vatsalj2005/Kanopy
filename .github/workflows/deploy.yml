@@ -36,6 +36,8 @@ jobs:
         run: npm ci
 
       - name: Build static site
+        env:
+          VITE_DEFAULT_PASSWORD: ${{ secrets.VITE_DEFAULT_PASSWORD }}
         run: npm run build
 
       - name: Upload dist artifact
