@@ -41,9 +41,14 @@ export const formatReportText = (formData) => {
     tomorrowPlanList = []
   } = formData;
 
-  // Format Date in D-M-YY format if date string provided
+  // Format Date from YYYY-MM-DD to D-M-YY format
   let formattedDate = date;
-  if (!formattedDate) {
+  if (date && date.includes('-')) {
+    // Date is in YYYY-MM-DD format from date input
+    const [year, month, day] = date.split('-');
+    formattedDate = `${parseInt(day)}-${parseInt(month)}-${String(year).slice(2)}`;
+  } else if (!formattedDate) {
+    // Fallback: if no date, use today
     const today = new Date();
     formattedDate = `${today.getDate()}-${today.getMonth() + 1}-${String(today.getFullYear()).slice(2)}`;
   }
@@ -149,7 +154,8 @@ ${sopObservations.trim() || '---\n\n---'}
 
 ### 2️⃣ CLASSROOM OBSERVATIONS 👀
 
-Classes Observed: __${classesObserved || 'Nursery 1'}_____
+Classes Invigilated: __${classesObserved || 'Nursery 1'}_____ 
+(You can observe multiple classes per day. Each class observation is documented separately)
 
 *Observed Areas*
 ${observedAreasFormatted}

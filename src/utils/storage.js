@@ -6,7 +6,7 @@ const AUTH_KEY = 'kanopy_auth_session';
 
 export const getInitialFormData = (settings) => {
   const today = new Date();
-  const defaultDate = `${today.getDate()}-${today.getMonth() + 1}-${String(today.getFullYear()).slice(2)}`;
+  const defaultDate = today.toISOString().split('T')[0]; // YYYY-MM-DD format
 
   return {
     date: defaultDate,
@@ -26,8 +26,8 @@ export const getInitialFormData = (settings) => {
     },
     sopObservations: '',
 
-    // Section 2: Classroom Observations
-    classesObserved: 'Nursery 1',
+    // Section 2: Classroom Observations (now supports multiple classes)
+    classesObserved: 'Nursery 1', // Can now contain multiple classes separated by commas
     observedAreas: {
       lessonPlanning: false,
       teacherPresentation: false,
@@ -123,8 +123,11 @@ export const clearFormData = (settings) => {
 
 // Settings handling
 export const loadSettings = () => {
+  // Default password from environment variable or hardcoded fallback
+  const DEFAULT_PASSWORD = import.meta.env.VITE_DEFAULT_PASSWORD || 'admin';
+  
   const defaults = {
-    masterPassword: 'admin', // default password easy to use or customize
+    masterPassword: DEFAULT_PASSWORD,
     center: 'Thubrahalli',
     centerHead: 'Sunaina Jain',
     recipientEmail: 'sunaina@kanopyschool.com',

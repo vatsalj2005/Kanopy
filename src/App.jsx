@@ -149,20 +149,8 @@ export default function App() {
   const formattedReportText = formatReportText(formData);
 
   return (
-    <div className="min-h-screen pb-16 transition-colors">
+    <div className={`min-h-screen pb-16 transition-colors ${!isAuthenticated ? 'overflow-hidden bg-black' : ''}`}>
       
-      {/* Password Lock Screen Modal - Blocks all interaction */}
-      {!isAuthenticated && (
-        <>
-          {/* Invisible blocker div */}
-          <div className="fixed inset-0 z-40 bg-transparent" />
-          <LockScreen
-            masterPassword={settings.masterPassword}
-            onAuthenticate={handleAuthChange}
-          />
-        </>
-      )}
-
       {/* Top Navbar - Hidden when locked */}
       {isAuthenticated && (
         <Navbar
@@ -176,7 +164,7 @@ export default function App() {
       )}
 
       {/* Main Container */}
-      <main className={`max-w-6xl mx-auto px-4 md:px-6 ${!isAuthenticated ? 'pointer-events-none opacity-20' : ''}`}>
+      <main className="max-w-6xl mx-auto px-4 md:px-6">
         
         {/* Header Action Banner */}
         <HeaderBanner
@@ -286,6 +274,19 @@ export default function App() {
             ✉️ Email Report
           </button>
         </div>
+      )}
+
+      {/* Password Lock Screen Modal - MUST be after main content for proper z-index layering */}
+      {!isAuthenticated && (
+        <>
+          {/* Full screen blocker - prevents all interaction */}
+          <div className="fixed inset-0 z-40 bg-black/60" />
+          {/* Lock Screen Modal */}
+          <LockScreen
+            masterPassword={settings.masterPassword}
+            onAuthenticate={handleAuthChange}
+          />
+        </>
       )}
 
       {/* Email Preview Modal - Only show when authenticated */}

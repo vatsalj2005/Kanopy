@@ -106,18 +106,27 @@ const HeaderBannerComponent = ({
       {/* Header Form Inputs (Date, Center, Head Name) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200/60 dark:border-slate-800/60">
         
-        {/* Date Field */}
+        {/* Date Field with Quick-Pick Button */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5 flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-emerald-500" /> 📅 Date
           </label>
-          <input
-            type="text"
-            value={formData.date || ''}
-            onChange={(e) => onChange('date', e.target.value)}
-            placeholder="e.g. 6-8-26"
-            className="font-mono font-semibold"
-          />
+          <div className="flex gap-2">
+            <input
+              type="date"
+              value={formData.date || new Date().toISOString().split('T')[0]}
+              onChange={(e) => onChange('date', e.target.value)}
+              className="flex-1 font-mono font-semibold"
+            />
+            <button
+              type="button"
+              onClick={() => onChange('date', new Date().toISOString().split('T')[0])}
+              className="px-3 py-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold btn-interactive"
+              title="Set to today's date"
+            >
+              Today
+            </button>
+          </div>
         </div>
 
         {/* Center Field */}
