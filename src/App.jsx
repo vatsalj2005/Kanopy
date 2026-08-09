@@ -151,26 +151,32 @@ export default function App() {
   return (
     <div className="min-h-screen pb-16 transition-colors">
       
-      {/* Password Lock Screen Modal */}
+      {/* Password Lock Screen Modal - Blocks all interaction */}
       {!isAuthenticated && (
-        <LockScreen
-          masterPassword={settings.masterPassword}
-          onAuthenticate={handleAuthChange}
+        <>
+          {/* Invisible blocker div */}
+          <div className="fixed inset-0 z-40 bg-transparent" />
+          <LockScreen
+            masterPassword={settings.masterPassword}
+            onAuthenticate={handleAuthChange}
+          />
+        </>
+      )}
+
+      {/* Top Navbar - Hidden when locked */}
+      {isAuthenticated && (
+        <Navbar
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onOpenSettings={() => setIsSettingsModalOpen(true)}
+          onLock={() => handleAuthChange(false)}
+          centerName={formData.center || settings.center}
+          centerHeadName={formData.centerHead || settings.centerHead}
         />
       )}
 
-      {/* Top Navbar */}
-      <Navbar
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onOpenSettings={() => setIsSettingsModalOpen(true)}
-        onLock={() => handleAuthChange(false)}
-        centerName={formData.center || settings.center}
-        centerHeadName={formData.centerHead || settings.centerHead}
-      />
-
       {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 md:px-6">
+      <main className={`max-w-6xl mx-auto px-4 md:px-6 ${!isAuthenticated ? 'pointer-events-none opacity-20' : ''}`}>
         
         {/* Header Action Banner */}
         <HeaderBanner
@@ -258,46 +264,52 @@ export default function App() {
 
       </main>
 
-      {/* Floating Bottom Submit Action Bar (Mobile Sticky UX) */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 p-3 bg-surface/90 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/80 shadow-2xl md:hidden flex items-center justify-between gap-3">
-        <button
-          onClick={handleClearAll}
-          className="px-3 py-2 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold btn-interactive"
-        >
-          Clear
-        </button>
-        <button
-          onClick={handleCopyReport}
-          className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-main text-xs font-bold btn-interactive"
-        >
-          Copy
-        </button>
-        <button
-          onClick={() => setIsEmailModalOpen(true)}
-          className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/30 btn-interactive text-center"
-        >
-          ✉️ Email Report
-        </button>
-      </div>
+      {/* Floating Bottom Submit Action Bar (Mobile Sticky UX) - Only show when authenticated */}
+      {isAuthenticated && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 p-3 bg-surface/90 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/80 shadow-2xl md:hidden flex items-center justify-between gap-3">
+          <button
+            onClick={handleClearAll}
+            className="px-3 py-2 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold btn-interactive"
+          >
+            Clear
+          </button>
+          <button
+            onClick={handleCopyReport}
+            className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-main text-xs font-bold btn-interactive"
+          >
+            Copy
+          </button>
+          <button
+            onClick={() => setIsEmailModalOpen(true)}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/30 btn-interactive text-center"
+          >
+            ✉️ Email Report
+          </button>
+        </div>
+      )}
 
-      {/* Email Preview Modal */}
-      <EmailPreviewModal
-        isOpen={isEmailModalOpen}
-        onClose={() => setIsEmailModalOpen(false)}
-        reportText={formattedReportText}
-        formData={formData}
-        settings={settings}
-        onShowToast={showToast}
-      />
+      {/* Email Preview Modal - Only show when authenticated */}
+      {isAuthenticated && (
+        <EmailPreviewModal
+          isOpen={isEmailModalOpen}
+          onClose={() => setIsEmailModalOpen(false)}
+          reportText={formattedReportText}
+          formData={formData}
+          settings={settings}
+          onShowToast={showToast}
+        />
+      )}
 
-      {/* Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-        settings={settings}
-        onSaveSettings={handleSaveSettings}
-        onShowToast={showToast}
-      />
+      {/* Settings Modal - Only show when authenticated */}
+      {isAuthenticated && (
+        <SettingsModal
+          isOpen={isSettingsModalOpen}
+          onClose={() => setIsSettingsModalOpen(false)}
+          settings={settings}
+          onSaveSettings={handleSaveSettings}
+          onShowToast={showToast}
+        />
+      )}
 
       {/* Toast Notification */}
       <Toast toast={toast} />
