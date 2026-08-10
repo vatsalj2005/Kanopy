@@ -1,21 +1,24 @@
 import React, { useState } from 'react';
 import { Lock, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react';
 
-export const LockScreen = ({ masterPassword, onAuthenticate }) => {
+export const LockScreen = ({ onAuthenticate }) => {
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (passwordInput === masterPassword) {
-      onAuthenticate(true);
-      setPasswordInput('');
-    } else {
+    const result = onAuthenticate(passwordInput, rememberMe);
+    if (!result) {
+      // Authentication failed
       setError(true);
       setIsShaking(true);
       setTimeout(() => setIsShaking(false), 500);
+    } else {
+      // Success - clear input
+      setPasswordInput('');
     }
   };
 
@@ -71,6 +74,20 @@ export const LockScreen = ({ masterPassword, onAuthenticate }) => {
                 ⚠️ Incorrect password. Please try again.
               </p>
             )}
+          </div>
+
+          {/* Stay Logged In Checkbox */}
+          <div className="flex items-center gap-2.5">
+            <input
+              type="checkbox"
+              id="rememberMe"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+            />
+            <label htmlFor="rememberMe" className="text-sm text-muted font-medium cursor-pointer select-none">
+              Stay logged in on this device (until manual logout)
+            </label>
           </div>
 
           <button

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, Plus, Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export const ClassroomObsSection = ({
   classesObserved,
@@ -12,9 +12,10 @@ export const ClassroomObsSection = ({
   onChangeAreasForImprovement
 }) => {
   const classOptions = [
+    { key: 'playgroupSeedling', label: 'Playgroup Seedling' },
+    { key: 'playgroupSapling', label: 'Playgroup Sapling' },
     { key: 'nursery1', label: 'Nursery 1' },
     { key: 'nursery2', label: 'Nursery 2' },
-    { key: 'playgroup', label: 'Playgroup' },
     { key: 'kg1', label: 'Kindergarten 1' },
     { key: 'kg2', label: 'Kindergarten 2' }
   ];

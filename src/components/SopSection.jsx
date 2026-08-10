@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckSquare, Square, FileText, CheckCircle2, XCircle } from 'lucide-react';
+import { FileText } from 'lucide-react';
 
 export const SopSection = ({ sopChecks, sopObservations, onChangeSopCheck, onChangeObservations }) => {
   const sopList = [

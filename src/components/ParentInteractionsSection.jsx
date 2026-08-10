@@ -1,12 +1,10 @@
 import React from 'react';
-import { MessageSquare, Plus, Minus, Users } from 'lucide-react';
+import { MessageSquare, Plus, Minus } from 'lucide-react';
 
 export const ParentInteractionsSection = ({
   parentsSpokenCount,
-  parentInteractionPurposes,
   parentInteractionSummary,
   onChangeParentsSpokenCount,
-  onChangePurposes,
   onChangeSummary
 }) => {
   const purposeList = [
@@ -17,25 +15,6 @@ export const ParentInteractionsSection = ({
     'Fee',
     'General Support'
   ];
-
-  const handlePurposeToggle = (purpose) => {
-    let updated = [...parentInteractionPurposes];
-    if (updated.includes(purpose)) {
-      updated = updated.filter(p => p !== purpose);
-    } else {
-      updated.push(purpose);
-    }
-    onChangePurposes(updated);
-  };
-
-  const handleAddSummaryTemplate = (tag) => {
-    const snippet = `${tag}: `;
-    if (!parentInteractionSummary) {
-      onChangeSummary(snippet);
-    } else {
-      onChangeSummary(`${parentInteractionSummary}\n${snippet}`);
-    }
-  };
 
   return (
     <div className="glass-card p-6 md:p-7 mb-6 border border-slate-200/80 dark:border-slate-800/80 shadow-lg rounded-3xl">

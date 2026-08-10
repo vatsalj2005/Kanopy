@@ -31,7 +31,6 @@ export const formatReportText = (formData) => {
 
     // Section 6: Parent Interactions
     parentsSpokenCount = 0,
-    parentInteractionPurposes = [],
     parentInteractionSummary = '',
 
     // Section 7: Issues
@@ -154,7 +153,7 @@ ${sopObservations.trim() || '---\n\n---'}
 
 ### 2️⃣ CLASSROOM OBSERVATIONS 👀
 
-Classes Invigilated: __${classesObserved || 'Nursery 1'}_____ 
+Classes Invigilated: __${classesObserved || 'Playgroup Seedling'}_____ 
 (You can observe multiple classes per day. Each class observation is documented separately)
 
 *Observed Areas*

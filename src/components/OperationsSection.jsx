@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building, ClipboardList } from 'lucide-react';
+import { ClipboardList } from 'lucide-react';
 
 export const OperationsSection = ({
   operationsChecks,

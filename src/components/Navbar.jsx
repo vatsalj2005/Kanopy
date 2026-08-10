@@ -7,8 +7,7 @@ export const Navbar = ({
   onOpenSettings,
   onLock,
   centerName,
-  centerHeadName,
-  lastSavedTime
+  centerHeadName
 }) => {
   return (
     <header className="sticky top-0 z-40 w-full glass-card border-b border-slate-200/50 dark:border-slate-800/50 px-4 md:px-8 py-3 mb-6 transition-colors">

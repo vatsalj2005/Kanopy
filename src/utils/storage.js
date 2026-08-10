@@ -27,7 +27,7 @@ export const getInitialFormData = (settings) => {
     sopObservations: '',
 
     // Section 2: Classroom Observations (now supports multiple classes)
-    classesObserved: 'Nursery 1', // Can now contain multiple classes separated by commas
+    classesObserved: 'Playgroup Seedling', // Can now contain multiple classes separated by commas
     observedAreas: {
       lessonPlanning: false,
       teacherPresentation: false,
@@ -121,13 +121,9 @@ export const clearFormData = (settings) => {
   return getInitialFormData(settings);
 };
 
-// Settings handling
+// Settings handling - Password is NEVER stored, always from environment
 export const loadSettings = () => {
-  // Default password from environment variable or hardcoded fallback
-  const DEFAULT_PASSWORD = import.meta.env.VITE_DEFAULT_PASSWORD || 'admin';
-  
   const defaults = {
-    masterPassword: DEFAULT_PASSWORD,
     center: 'Thubrahalli',
     centerHead: 'Sunaina Jain',
     recipientEmail: 'sunaina@kanopyschool.com',
@@ -140,10 +136,9 @@ export const loadSettings = () => {
     const saved = localStorage.getItem(SETTINGS_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      // Migrate old password format if needed
-      if (!parsed.masterPassword && parsed.password) {
-        parsed.masterPassword = parsed.password;
-      }
+      // Remove any stored passwords (migration/security cleanup)
+      delete parsed.masterPassword;
+      delete parsed.password;
       return { ...defaults, ...parsed };
     }
   } catch (err) {
@@ -152,14 +147,14 @@ export const loadSettings = () => {
   return defaults;
 };
 
-export const verifyOldPassword = (settings, oldPassword) => {
-  return oldPassword === settings.masterPassword;
+// Get master password from environment variable only
+export const getMasterPassword = () => {
+  return import.meta.env.VITE_DEFAULT_PASSWORD || 'admin';
 };
 
-export const updatePassword = (settings, newPassword) => {
-  const updated = { ...settings, masterPassword: newPassword };
-  saveSettings(updated);
-  return updated;
+// Password verification against environment variable only
+export const verifyPassword = (password) => {
+  return password === getMasterPassword();
 };
 
 export const saveSettings = (settings) => {
@@ -170,15 +165,30 @@ export const saveSettings = (settings) => {
   }
 };
 
-// Auth handling
+// Auth handling - Session-based (cleared on tab close) unless "Stay Logged In" is checked
 export const checkIsAuthenticated = () => {
-  return localStorage.getItem(AUTH_KEY) === 'true';
+  // Check both localStorage (stay logged in) and sessionStorage (current session)
+  return localStorage.getItem(AUTH_KEY) === 'true' || sessionStorage.getItem(AUTH_KEY) === 'true';
 };
 
-export const setAuthenticated = (status) => {
+export const setAuthenticated = (status, rememberMe = false) => {
   if (status) {
-    localStorage.setItem(AUTH_KEY, 'true');
+    if (rememberMe) {
+      // Persistent across sessions (until manual logout)
+      localStorage.setItem(AUTH_KEY, 'true');
+      sessionStorage.removeItem(AUTH_KEY); // Clear session storage to avoid duplication
+    } else {
+      // Only for current session (clears when browser/tab closes)
+      sessionStorage.setItem(AUTH_KEY, 'true');
+      localStorage.removeItem(AUTH_KEY); // Clear localStorage to avoid duplication
+    }
   } else {
+    // Logout - clear both
     localStorage.removeItem(AUTH_KEY);
+    sessionStorage.removeItem(AUTH_KEY);
   }
+};
+
+export const isStayLoggedIn = () => {
+  return localStorage.getItem(AUTH_KEY) === 'true';
 };

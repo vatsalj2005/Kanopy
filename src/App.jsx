@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeaderBanner } from './components/HeaderBanner';
 import { SopSection } from './components/SopSection';
@@ -21,7 +21,8 @@ import {
   loadSettings,
   saveSettings,
   checkIsAuthenticated,
-  setAuthenticated
+  setAuthenticated,
+  verifyPassword
 } from './utils/storage';
 import { formatReportText } from './utils/formatReport';
 
@@ -138,12 +139,21 @@ export default function App() {
     }));
   };
 
-  const handleAuthChange = (status) => {
-    setIsAuthenticated(status);
-    setAuthenticated(status);
-    if (status) {
+  const handleAuthChange = (passwordInput, rememberMe = false) => {
+    // Verify password against environment variable
+    if (verifyPassword(passwordInput)) {
+      setIsAuthenticated(true);
+      setAuthenticated(true, rememberMe);
       showToast('🔓 Dashboard Unlocked! Welcome Sunaina', 'success');
+      return true; // Success
     }
+    return false; // Failed authentication
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setAuthenticated(false); // Clear both localStorage and sessionStorage
+    showToast('🔒 Logged out successfully', 'info');
   };
 
   const formattedReportText = formatReportText(formData);
@@ -157,7 +167,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={handleToggleTheme}
           onOpenSettings={() => setIsSettingsModalOpen(true)}
-          onLock={() => handleAuthChange(false)}
+          onLock={handleLogout}
           centerName={formData.center || settings.center}
           centerHeadName={formData.centerHead || settings.centerHead}
         />
@@ -229,10 +239,8 @@ export default function App() {
           {/* Section 6: Parent Interactions */}
           <ParentInteractionsSection
             parentsSpokenCount={formData.parentsSpokenCount || 0}
-            parentInteractionPurposes={formData.parentInteractionPurposes || []}
             parentInteractionSummary={formData.parentInteractionSummary || ''}
             onChangeParentsSpokenCount={(val) => handleFieldChange('parentsSpokenCount', val)}
-            onChangePurposes={(val) => handleFieldChange('parentInteractionPurposes', val)}
             onChangeSummary={(val) => handleFieldChange('parentInteractionSummary', val)}
           />
 
@@ -279,11 +287,10 @@ export default function App() {
       {/* Password Lock Screen Modal - MUST be after main content for proper z-index layering */}
       {!isAuthenticated && (
         <>
-          {/* Full screen blocker - prevents all interaction with very dark overlay */}
-          <div className="fixed inset-0 z-40 bg-black/90" style={{ backdropFilter: 'blur(8px)' }} />
+          {/* Full screen blocker - prevents all interaction with complete blur */}
+          <div className="fixed inset-0 z-40 bg-black/95" style={{ backdropFilter: 'blur(20px)' }} />
           {/* Lock Screen Modal */}
           <LockScreen
-            masterPassword={settings.masterPassword}
             onAuthenticate={handleAuthChange}
           />
         </>

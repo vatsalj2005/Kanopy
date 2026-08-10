@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   Calendar,
   Building2,
@@ -6,7 +6,6 @@ import {
   Trash2,
   Copy,
   Send,
-  Sparkles,
   CheckCheck,
   Printer
 } from 'lucide-react';
@@ -20,8 +19,8 @@ const HeaderBannerComponent = ({
   onFillPresets,
   onPrint
 }) => {
-  // Memoize progress calculation
-  const progress = useMemo(() => {
+  // Progress calculation
+  const progress = (() => {
     let completed = 0;
     const total = 8;
 
@@ -35,7 +34,7 @@ const HeaderBannerComponent = ({
     if (formData.tomorrowPlanList?.some(p => p.trim() !== '')) completed++;
 
     return Math.round((completed / total) * 100);
-  }, [formData]);
+  })();
 
   return (
     <div className="w-full glass-card p-6 md:p-8 mb-8 border border-emerald-500/20 shadow-xl rounded-3xl relative overflow-hidden">
@@ -176,4 +175,4 @@ const HeaderBannerComponent = ({
   );
 };
 
-export const HeaderBanner = React.memo(HeaderBannerComponent);
+export { HeaderBannerComponent as HeaderBanner };

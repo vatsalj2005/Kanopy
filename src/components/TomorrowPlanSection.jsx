@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Plus, Trash2, CheckCircle } from 'lucide-react';
+import { Plus, Trash2, CheckCircle } from 'lucide-react';
 
 export const TomorrowPlanSection = ({ tomorrowPlanList, onChangeTomorrowPlan }) => {
   const handleUpdatePlan = (index, value) => {

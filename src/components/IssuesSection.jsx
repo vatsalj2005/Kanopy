@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 export const IssuesSection = ({ issuesList, onChangeIssues }) => {
   const handleUpdateItem = (index, value) => {
